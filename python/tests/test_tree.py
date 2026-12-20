@@ -170,6 +170,15 @@ class TestTreeUtils(mlx_tests.MLXTestCase):
             ["a", "b", "c"],
         )
 
+    def test_tree_unflatten_non_canonical_integer_keys(self):
+        # Negative, signed or padded integer-like keys are dict keys, not
+        # list indices.
+        for key in ["-1", "+1", " 1", "1 ", "١"]:
+            flat = [(key, "a"), ("0", "b")]
+            tree = mlx.utils.tree_unflatten(flat)
+            self.assertEqual(tree, {key: "a", "0": "b"})
+            self.assertEqual(sorted(mlx.utils.tree_flatten(tree)), sorted(flat))
+
 
 if __name__ == "__main__":
     mlx_tests.MLXTestRunner()

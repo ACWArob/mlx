@@ -229,15 +229,15 @@ def tree_unflatten(tree: Union[List[Tuple[str, Any]], Dict[str, Any]]) -> Any:
         next_idx = "" if not next_idx else next_idx[0]
         children[current_idx].append((next_idx, value))
 
-    # Assume list when all keys are integers.
-    try:
-        keys = {}
-        for idx in children:
-            keys[int(idx)] = idx
-        # Guard against "01" and "1" treated as one key.
-        is_list = len(keys) == len(children)
-    except ValueError:
-        is_list = False
+    # Assume list when all keys are canonical non-negative integers. Keys such
+    # as "-1", "+1", " 1" or "01" are valid dict keys and must stay dict keys.
+    keys = {}
+    for idx in children:
+        if not (idx.isascii() and idx.isdigit() and str(int(idx)) == idx):
+            keys = None
+            break
+        keys[int(idx)] = idx
+    is_list = keys is not None
 
     if is_list:
         items = []
